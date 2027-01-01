@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../batch_status.dart';
 import '../glass.dart';
 import '../haptics.dart';
 import '../model.dart';
@@ -169,6 +170,21 @@ class ApplicationsTab extends ConsumerWidget {
                               },
                               selected: boardType != '全部类型',
                               icon: Icons.expand_more_rounded,
+                            ),
+                          if (all.isNotEmpty)
+                            pill(
+                              '批量更新',
+                              () => showBatchStatusSheet(
+                                context,
+                                ref,
+                                candidates: boardType == '全部类型'
+                                    ? all
+                                    : all
+                                          .where((a) => a.jobType == boardType)
+                                          .toList(),
+                                initialQuery: searchQuery,
+                              ),
+                              icon: Icons.checklist_rounded,
                             ),
                         ],
                       ),

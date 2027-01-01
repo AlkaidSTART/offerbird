@@ -165,7 +165,7 @@ class _EditState extends ConsumerState<EditPage>
     final label = interview
         ? '${stage == '笔试' ? '笔试' : read('round')}${result == '已安排' ? '' : result}'
         : stage == '已结束'
-        ? (reason == '未通过' ? '${read('failed')}未通过' : reason)
+        ? (chosen ?? (reason == '未通过' ? '${read('failed')}未通过' : reason))
         : chosen ?? stage;
     final entry = event(
       interview && result == '未通过' ? '已结束' : stage,
@@ -174,14 +174,20 @@ class _EditState extends ConsumerState<EditPage>
       read('note'),
     );
     if (scheduled != null) entry['scheduled'] = scheduled.toIso8601String();
-    entry['category'] = stage == '已结束' && reason == '未通过' ? '面试中' : stage;
+    entry['category'] = stage == '已结束' && reason == '未通过'
+        ? '面试中'
+        : stage == '已结束' && reason == '初筛未通过'
+        ? '已投递'
+        : stage;
     entry['recorded'] = recorded.toIso8601String();
     final custom = statuses(ref.read(settings))
-        .where((s) => s['name'] == chosen && s['group'] == stage)
+        .where((s) => s['name'] == (chosen ?? label) && s['group'] == stage)
         .firstOrNull;
     if (custom != null) {
       entry['category'] = custom['category'];
       entry['color'] = custom['color'].toString();
+    } else if (stage == '已结束' && label == '初筛未通过') {
+      entry['color'] = '0';
     }
     final job = widget.job;
     final old = widget.old;
@@ -576,10 +582,17 @@ class _EditState extends ConsumerState<EditPage>
                       selected: chosen == name,
                       onSelected: (v) {
                         Haptics.tap();
-                        setState(() => chosen = v ? name : null);
-                        if (stage == '面试中' && v) {
-                          form.currentState?.fields['round']?.didChange(name);
-                        }
+                        setState(() {
+                          chosen = v ? name : null;
+                          if (stage == '面试中' && v) {
+                            form.currentState?.fields['round']?.didChange(name);
+                          }
+                          if (stage == '已结束' &&
+                              v &&
+                              endReasons.contains(name)) {
+                            reason = name;
+                          }
+                        });
                       },
                     ),
                 ],
@@ -672,12 +685,10 @@ class _EditState extends ConsumerState<EditPage>
             ),
           ],
           if (stage == '已结束') ...[
-            select(
-              '结束原因',
-              reason,
-              ['未通过', '主动退出', '岗位关闭'],
-              (s) => reason = s,
-            ),
+            select('结束原因', reason, endReasons, (s) {
+              reason = s;
+              chosen = names.contains(s) ? s : null;
+            }),
             if (reason == '未通过')
               field(
                 'failed',

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../batch_status.dart';
 import '../glass.dart';
 import '../haptics.dart';
 import '../model.dart';
@@ -171,6 +172,13 @@ class ManagementTab extends ConsumerWidget {
               if (a != null) onEdit(old: a);
             },
             subtitle: '快速推进已有申请的状态',
+          ),
+          setting(
+            Icons.checklist_rounded,
+            '批量更新状态',
+            '',
+            () => showBatchStatusSheet(context, ref, candidates: list),
+            subtitle: '按公司或勾选多条，一键更新进度',
           ),
           setting(
             Icons.event_available_rounded,

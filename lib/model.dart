@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const stages = ['待投递', '已投递', '笔试', '面试中', 'Offer', '已结束'];
+const endReasons = ['初筛未通过', '未通过', '主动退出', '岗位关闭'];
 const batches = ['2027 春招', '日常实习', '2026 秋招'];
 const jobs = <Job>[];
 typedef Job = (String, String, String, String);
@@ -188,6 +189,37 @@ class Board extends Notifier<List<Application>> {
     await replace(next);
   }
 
+  /// Atomically appends [entry] to every application in [targets] in a single
+  /// persistence write, returning a map of updated -> previous instances for undo.
+  Future<Map<Application, Application>> batchUpdateStatus(
+    Iterable<Application> targets,
+    Map<String, String> entry,
+  ) async {
+    final targetSet = targets.toSet();
+    if (targetSet.isEmpty) return const {};
+    final undoMap = <Application, Application>{};
+    final updated = <Application>[];
+    final untouched = <Application>[];
+    for (final a in state) {
+      if (targetSet.contains(a)) {
+        final next = a.update(Map<String, String>.from(entry));
+        undoMap[next] = a;
+        updated.add(next);
+      } else {
+        untouched.add(a);
+      }
+    }
+    if (updated.isEmpty) return const {};
+    await replace([...updated, ...untouched]);
+    return undoMap;
+  }
+
+  /// Reverts a batch update using the map returned by [batchUpdateStatus].
+  Future<void> restoreBatch(Map<Application, Application> undoMap) async {
+    if (undoMap.isEmpty) return;
+    await replace([for (final a in state) undoMap[a] ?? a]);
+  }
+
   Future<void> replace(List<Application> next) async {
     next = next.where((a) => a.remaining > 0).toList();
     final prefs = ref.read(storage);
@@ -226,6 +258,12 @@ List<Map<String, dynamic>> statuses(Map<String, dynamic> opts) => [
           [
             for (final name in ['一面', '二面', 'HR 面'])
               {'name': name, 'group': '面试中', 'category': '面试中', 'color': 4},
+            {
+              'name': '初筛未通过',
+              'group': '已结束',
+              'category': '已投递',
+              'color': 0,
+            },
           ])
     Map<String, dynamic>.from(s),
 ];
