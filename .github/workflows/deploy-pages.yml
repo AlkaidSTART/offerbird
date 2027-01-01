@@ -1,0 +1,57 @@
+name: Deploy Website to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'site/**'
+      - 'docs/screenshots/**'
+      - 'web/icons/Icon-192.png'
+      - 'web/icons/Icon-512.png'
+      - 'web/favicon.png'
+      - '.github/workflows/deploy-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build & Deploy Pages
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Assemble static site
+        run: |
+          rm -rf _site
+          mkdir -p _site/screenshots _site/icons
+          cp -r site/. _site/
+          cp docs/screenshots/*.png _site/screenshots/
+          cp web/favicon.png _site/favicon.png
+          cp web/icons/Icon-192.png _site/icons/Icon-192.png
+          cp web/icons/Icon-512.png _site/icons/Icon-512.png
+          ls -la _site _site/screenshots _site/icons
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
