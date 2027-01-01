@@ -36,7 +36,10 @@ jobs:
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Assemble static site
+      - name: Install image optimizer
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends webp
+
+      - name: Assemble and optimize static site
         run: |
           rm -rf _site
           mkdir -p _site/screenshots _site/icons
@@ -45,7 +48,14 @@ jobs:
           cp web/favicon.png _site/favicon.png
           cp web/icons/Icon-192.png _site/icons/Icon-192.png
           cp web/icons/Icon-512.png _site/icons/Icon-512.png
-          ls -la _site _site/screenshots _site/icons
+
+          for img in docs/screenshots/*.png; do
+            base=$(basename "$img" .png)
+            cwebp -quiet -q 84 -sharp_yuv -m 6 -resize 600 0 "$img" -o "_site/screenshots/${base}.webp"
+          done
+          cwebp -quiet -q 85 -m 6 -resize 96 96 web/icons/Icon-192.png -o _site/icons/logo-96.webp
+
+          ls -lh _site _site/screenshots _site/icons
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

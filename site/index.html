@@ -48,9 +48,8 @@
   <link rel="icon" type="image/png" href="./favicon.png">
   <link rel="apple-touch-icon" href="./icons/Icon-192.png">
 
-  <!-- 预连接 CDN -->
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+  <!-- 预加载首屏主图（LCP） -->
+  <link rel="preload" as="image" type="image/webp" href="./screenshots/overview.webp" fetchpriority="high">
 
   <!-- 结构化数据（Google Rich Results / 通用搜索引擎） -->
   <script type="application/ld+json">
@@ -200,6 +199,21 @@
       display: block;
     }
 
+    picture {
+      display: contents;
+    }
+
+    .icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
     .container {
       width: 100%;
       max-width: var(--max-w);
@@ -342,12 +356,30 @@
       flex-shrink: 0;
     }
 
+    @keyframes heroRise {
+      from { transform: translate3d(0, 18px, 0); }
+      to { transform: translate3d(0, 0, 0); }
+    }
+
+    @keyframes phoneFloat {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(0, -7px, 0); }
+    }
+
     /* Hero */
     .hero {
       padding: 76px 0 68px;
       background: linear-gradient(180deg, #ffffff 0%, #fafafa 100%);
       border-bottom: 1px solid var(--border);
     }
+
+    .hero-copy > * {
+      animation: heroRise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .hero-copy > :nth-child(2) { animation-delay: 0.05s; }
+    .hero-copy > :nth-child(3) { animation-delay: 0.1s; }
+    .hero-copy > :nth-child(4) { animation-delay: 0.15s; }
 
     .hero-grid {
       display: grid;
@@ -420,8 +452,15 @@
       box-shadow: var(--shadow-device);
       position: relative;
       z-index: 2;
-      will-change: transform;
       transform-style: preserve-3d;
+      transform: translate3d(0, var(--parallax-y, 0px), 0) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .phone-float-wrap {
+      position: relative;
+      z-index: 2;
+      animation: phoneFloat 5.2s ease-in-out infinite;
     }
 
     .phone-frame img {
@@ -443,7 +482,7 @@
       position: absolute;
       right: -6px;
       top: 52%;
-      transform: translateY(-50%) rotate(4deg);
+      transform: translate3d(0, calc(-50% + var(--side-parallax-y, 0px)), 0) rotate(calc(4deg + var(--side-rot, 0deg)));
       opacity: 0.92;
       z-index: 1;
     }
@@ -497,6 +536,8 @@
     /* Sections */
     .section {
       padding: 88px 0;
+      content-visibility: auto;
+      contain-intrinsic-size: auto 640px;
     }
 
     .section-subtle {
@@ -620,7 +661,11 @@
       pointer-events: none;
       z-index: 0;
       opacity: 0;
-      will-change: transform, width, height;
+      transition: none;
+    }
+
+    .tab-indicator.is-animated {
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), width 0.32s cubic-bezier(0.22, 1, 0.36, 1), height 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .tab-btn {
@@ -690,7 +735,21 @@
       border: 1px solid rgba(0, 0, 0, 0.04);
       aspect-ratio: 780 / 1688;
       object-fit: cover;
-      will-change: opacity, transform;
+      transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .showcase-phone img.is-switching {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+
+    .showcase-info {
+      transition: opacity 0.26s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .showcase-info.is-switching {
+      opacity: 0;
+      transform: translate3d(0, 8px, 0);
     }
 
     .showcase-info h3 {
@@ -897,18 +956,43 @@
       animation: faqFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Motion safety: visible by default so SEO / no-JS / CDN failures never hide content */
+    /* Motion safety: visible by default so SEO / no-JS never hide content */
     .reveal {
       opacity: 1;
       transform: none;
+    }
+
+    .has-motion .reveal.will-reveal {
+      opacity: 0;
+      transform: translate3d(0, 20px, 0);
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transition-delay: var(--reveal-delay, 0ms);
+    }
+
+    .has-motion .reveal.will-reveal.is-revealed {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
     }
 
     @media (prefers-reduced-motion: reduce) {
       html {
         scroll-behavior: auto;
       }
+      .hero-copy > *,
+      .phone-float-wrap,
       .faq-item[open] .faq-body {
         animation: none;
+      }
+      .has-motion .reveal.will-reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+      .tab-indicator.is-animated,
+      .showcase-phone img,
+      .showcase-info,
+      .phone-frame {
+        transition: none;
       }
       .scroll-progress {
         display: none;
@@ -946,6 +1030,8 @@
       background: #fff;
       font-size: 13px;
       color: var(--text-tertiary);
+      content-visibility: auto;
+      contain-intrinsic-size: auto 96px;
     }
 
     .footer-inner {
@@ -1056,10 +1142,33 @@
   </style>
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-github" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol>
+      <symbol id="i-code-2" viewBox="0 0 24 24"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></symbol>
+      <symbol id="i-timer" viewBox="0 0 24 24"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></symbol>
+      <symbol id="i-kanban" viewBox="0 0 24 24"><path d="M6 5v11"/><path d="M12 5v6"/><path d="M18 5v14"/></symbol>
+      <symbol id="i-calendar-check-2" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><path d="M21 14V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M3 10h18"/><path d="m16 20 2 2 4-4"/></symbol>
+      <symbol id="i-compass" viewBox="0 0 24 24"><path d="m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z"/><circle cx="12" cy="12" r="10"/></symbol>
+      <symbol id="i-bar-chart-3" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+      <symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="i-smartphone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></symbol>
+      <symbol id="i-tablet-smartphone" viewBox="0 0 24 24"><rect width="10" height="14" x="3" y="8" rx="2"/><path d="M5 4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2h-2.4"/><path d="M8 18h.01"/></symbol>
+      <symbol id="i-laptop" viewBox="0 0 24 24"><path d="M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16"/></symbol>
+      <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></symbol>
+      <symbol id="i-message-square" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+    </defs>
+  </svg>
+
   <header class="nav">
     <div class="container nav-inner">
       <a class="brand" href="#top" aria-label="OfferBird 首页">
-        <img src="./icons/Icon-192.png" alt="OfferBird 图标" width="28" height="28">
+        <picture>
+          <source srcset="./icons/logo-96.webp" type="image/webp">
+          <img src="./icons/Icon-192.png" alt="OfferBird 图标" width="28" height="28" decoding="async">
+        </picture>
         <span>OfferBird</span>
       </a>
       <nav class="nav-links" aria-label="主导航">
@@ -1070,7 +1179,7 @@
         <a href="#faq">常见问题</a>
       </nav>
       <a class="nav-cta" href="https://github.com/AlkaidSTART/offerbird" target="_blank" rel="noopener noreferrer">
-        <i data-lucide="github" aria-hidden="true"></i>
+        <svg class="icon" aria-hidden="true"><use href="#i-github"></use></svg>
         <span>GitHub</span>
       </a>
     </div>
@@ -1081,18 +1190,18 @@
     <!-- Hero -->
     <section class="hero">
       <div class="container hero-grid">
-        <div>
+        <div class="hero-copy">
           <h1>把每一次求职进展，<br>都理得清清楚楚</h1>
           <p class="hero-lead">
             OfferBird 是一款面向个人求职者的开源求职进度与岗位管理应用。无论是校招、实习还是社招，都能在一个克制干净的界面里追踪投递状态、面试倒计时与转化漏斗。
           </p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="https://github.com/AlkaidSTART/offerbird/releases" target="_blank" rel="noopener noreferrer">
-              <i data-lucide="download" aria-hidden="true"></i>
+              <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
               <span>前往下载 Releases</span>
             </a>
             <a class="btn btn-secondary" href="https://github.com/AlkaidSTART/offerbird" target="_blank" rel="noopener noreferrer">
-              <i data-lucide="code-2" aria-hidden="true"></i>
+              <svg class="icon" aria-hidden="true"><use href="#i-code-2"></use></svg>
               <span>查看开源源码</span>
             </a>
           </div>
@@ -1109,11 +1218,20 @@
         </div>
 
         <div class="hero-visual">
-          <div class="phone-frame">
-            <img src="./screenshots/overview.png" alt="OfferBird 概览页与实时面试倒计时界面截图" width="780" height="1688" fetchpriority="high">
+          <div class="phone-float-wrap">
+            <div class="phone-frame">
+              <picture>
+                <source srcset="./screenshots/overview.webp" type="image/webp">
+                <img src="./screenshots/overview.png" alt="OfferBird 概览页与实时面试倒计时界面截图" width="600" height="1299" fetchpriority="high" decoding="sync">
+              </picture>
+            </div>
           </div>
           <div class="phone-side" aria-hidden="true">
-            <img src="./screenshots/applications.png" alt="" width="780" height="1688">
+            <picture>
+              <source media="(min-width: 961px)" srcset="./screenshots/applications.webp" type="image/webp">
+              <source media="(min-width: 961px)" srcset="./screenshots/applications.png" type="image/png">
+              <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" width="600" height="1299" decoding="async">
+            </picture>
           </div>
         </div>
       </div>
@@ -1122,19 +1240,19 @@
     <!-- Pillars -->
     <section class="pillars" aria-label="核心优势">
       <div class="container pillars-grid">
-        <div class="pillar">
+        <div class="pillar reveal">
           <strong>100% 本地优先</strong>
           <span>投递记录与面经仅存本机</span>
         </div>
-        <div class="pillar">
+        <div class="pillar reveal">
           <strong>无需注册登录</strong>
           <span>打开即用，无广告无行为埋点</span>
         </div>
-        <div class="pillar">
+        <div class="pillar reveal">
           <strong>每日岗位同步</strong>
           <span>GitHub Actions 定时更新公开目录</span>
         </div>
-        <div class="pillar">
+        <div class="pillar reveal">
           <strong>数据随时带走</strong>
           <span>JSON 完整备份与 CSV 安全导出</span>
         </div>
@@ -1153,7 +1271,7 @@
         <div class="features-grid">
           <article class="feature-card reveal">
             <div class="feature-icon rose">
-              <i data-lucide="timer" aria-hidden="true"></i>
+              <svg class="icon" aria-hidden="true"><use href="#i-timer"></use></svg>
             </div>
             <h3>实时面试倒计时</h3>
             <p>自动汇总即将到来的笔试、面试与自定义网申提醒，24 小时内精确到秒级跳动，并按紧急程度柔和提示。</p>
@@ -1161,7 +1279,7 @@
 
           <article class="feature-card reveal">
             <div class="feature-icon blue">
-              <i data-lucide="kanban" aria-hidden="true"></i>
+              <svg class="icon" aria-hidden="true"><use href="#i-kanban"></use></svg>
             </div>
             <h3>六阶段投递看板</h3>
             <p>内置待投递、已投递、笔试、面试中、Offer、已结束分组，支持长按拖拽推进（保存才生效）与多批次切换。</p>
@@ -1169,7 +1287,7 @@
 
           <article class="feature-card reveal">
             <div class="feature-icon purple">
-              <i data-lucide="calendar-check-2" aria-hidden="true"></i>
+              <svg class="icon" aria-hidden="true"><use href="#i-calendar-check-2"></use></svg>
             </div>
             <h3>时间线与系统日历</h3>
             <p>完整记录每条投递的历史节点，支持跳过阶段或补录；移动端可一键将笔面试日程写入系统日历。</p>
@@ -1177,7 +1295,7 @@
 
           <article class="feature-card reveal">
             <div class="feature-icon amber">
-              <i data-lucide="compass" aria-hidden="true"></i>
+              <svg class="icon" aria-hidden="true"><use href="#i-compass"></use></svg>
             </div>
             <h3>每日公开岗位发现</h3>
             <p>每日 12:00 与 24:00（UTC+8）自动采集近 30 天公开岗位，双镜像回退与本地缓存，离线也能浏览收藏。</p>
@@ -1185,7 +1303,7 @@
 
           <article class="feature-card reveal">
             <div class="feature-icon green">
-              <i data-lucide="bar-chart-3" aria-hidden="true"></i>
+              <svg class="icon" aria-hidden="true"><use href="#i-bar-chart-3"></use></svg>
             </div>
             <h3>求职转化漏斗</h3>
             <p>按批次或全部汇总已投公司、岗位与 Offer 数，清晰展示笔试、面试、终面到 Offer 的真实转化率。</p>
@@ -1193,7 +1311,7 @@
 
           <article class="feature-card reveal">
             <div class="feature-icon">
-              <i data-lucide="shield-check" aria-hidden="true"></i>
+              <svg class="icon" aria-hidden="true"><use href="#i-shield-check"></use></svg>
             </div>
             <h3>隐私与数据备份</h3>
             <p>不存简历文件、不上传个人数据。支持 JSON 全量备份恢复与防公式注入的 CSV 导出，导入前提供校验预览。</p>
@@ -1222,16 +1340,19 @@
         </div>
 
         <div class="showcase-stage">
-          <div class="showcase-phone">
-            <img id="preview-img" src="./screenshots/overview.png" alt="OfferBird 概览与实时面试倒计时界面" width="780" height="1688" loading="lazy">
+          <div class="showcase-phone reveal">
+            <picture>
+              <source id="preview-source" srcset="./screenshots/overview.webp" type="image/webp">
+              <img id="preview-img" src="./screenshots/overview.png" alt="OfferBird 概览与实时面试倒计时界面" width="600" height="1299" loading="lazy" decoding="async">
+            </picture>
           </div>
-          <div class="showcase-info">
+          <div class="showcase-info reveal" id="preview-info">
             <h3 id="preview-title">概览与实时面试倒计时</h3>
             <p id="preview-desc">打开应用即可看到当前批次投递概况与最近一场笔面试安排，24 小时内秒级倒计时，帮你稳住求职节奏。</p>
             <ul id="preview-points" class="showcase-points">
-              <li><i data-lucide="check" aria-hidden="true"></i><span>多批次视图一键切换（如 2027 春招、日常实习、全部批次）</span></li>
-              <li><i data-lucide="check" aria-hidden="true"></i><span>快捷悬浮菜单发起「新增投递」「新增面试」「自定义倒计时」</span></li>
-              <li><i data-lucide="check" aria-hidden="true"></i><span>自动按紧急程度给予柔和视觉提示，关键节点不错过</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>多批次视图一键切换（如 2027 春招、日常实习、全部批次）</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>快捷悬浮菜单发起「新增投递」「新增面试」「自定义倒计时」</span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>自动按紧急程度给予柔和视觉提示，关键节点不错过</span></li>
             </ul>
           </div>
         </div>
@@ -1277,34 +1398,34 @@
         <div class="download-grid">
           <article class="dl-card reveal">
             <div>
-              <h3><i data-lucide="smartphone" aria-hidden="true"></i>Android</h3>
+              <h3><svg class="icon" aria-hidden="true"><use href="#i-smartphone"></use></svg>Android</h3>
               <p>下载最新 <strong>.apk</strong> 安装包直接安装，支持 Android 7.0 及以上系统，无需注册账号。</p>
             </div>
             <a class="dl-link" href="https://github.com/AlkaidSTART/offerbird/releases" target="_blank" rel="noopener noreferrer">
               <span>下载 APK 安装包</span>
-              <i data-lucide="arrow-up-right" aria-hidden="true"></i>
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
             </a>
           </article>
 
           <article class="dl-card reveal">
             <div>
-              <h3><i data-lucide="tablet-smartphone" aria-hidden="true"></i>iOS</h3>
+              <h3><svg class="icon" aria-hidden="true"><use href="#i-tablet-smartphone"></use></svg>iOS</h3>
               <p>下载 <strong>.ipa</strong> 安装包，可通过 AltStore、SideStore、Sideloadly 等签名工具或自建证书安装。</p>
             </div>
             <a class="dl-link" href="https://github.com/AlkaidSTART/offerbird/releases" target="_blank" rel="noopener noreferrer">
               <span>获取 IPA 文件</span>
-              <i data-lucide="arrow-up-right" aria-hidden="true"></i>
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
             </a>
           </article>
 
           <article class="dl-card reveal">
             <div>
-              <h3><i data-lucide="laptop" aria-hidden="true"></i>macOS / Web 与源码</h3>
+              <h3><svg class="icon" aria-hidden="true"><use href="#i-laptop"></use></svg>macOS / Web 与源码</h3>
               <p>基于 Flutter 3.50+ 构建，可克隆仓库在本地编译运行于 macOS 或 Chrome 浏览器。</p>
             </div>
             <a class="dl-link" href="https://github.com/AlkaidSTART/offerbird#本地开发" target="_blank" rel="noopener noreferrer">
               <span>查看本地开发文档</span>
-              <i data-lucide="arrow-up-right" aria-hidden="true"></i>
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
             </a>
           </article>
         </div>
@@ -1320,23 +1441,23 @@
         </div>
 
         <div class="faq-list">
-          <details class="faq-item">
+          <details class="faq-item reveal">
             <summary>OfferBird 是完全免费开源的吗？</summary>
             <p class="faq-body">是的。OfferBird 基于 MIT 协议开源，无付费墙、无订阅、无广告，所有功能均可免费使用，源码托管于 GitHub。</p>
           </details>
-          <details class="faq-item">
+          <details class="faq-item reveal">
             <summary>我的投递记录和面试笔记会上传到服务器吗？</summary>
             <p class="faq-body">不会。OfferBird 采用 100% 本地优先架构，无需注册登录，无第三方埋点，也不保存简历文件。所有个人数据仅存储在你的设备本地，支持随时导出 JSON 完整备份或 CSV 表格。</p>
           </details>
-          <details class="faq-item">
+          <details class="faq-item reveal">
             <summary>Android 和 iOS 怎么下载安装？</summary>
             <p class="faq-body">前往 GitHub Releases 页面即可获取最新构建产物。Android 用户下载 .apk 直接安装（支持 Android 7.0+）；iOS 用户下载 .ipa 后通过 AltStore、SideStore、Sideloadly 等签名工具或自建证书安装。</p>
           </details>
-          <details class="faq-item">
+          <details class="faq-item reveal">
             <summary>「发现」页的招聘岗位数据从哪里来？多久更新？</summary>
             <p class="faq-body">岗位目录通过 GitHub Actions 每天 12:00 与 24:00（UTC+8）自动采集近 30 天内更新的公开招聘信息并发布至独立的 data 分支，客户端默认按 jsDelivr 与 GitHub Raw 双镜像顺序拉取并本地缓存，离线也能浏览。</p>
           </details>
-          <details class="faq-item">
+          <details class="faq-item reveal">
             <summary>支持自定义公司、投递批次和看板阶段吗？</summary>
             <p class="faq-body">支持。除内置大厂与主流招聘平台外，可自由添加任意公司和渠道；支持同时维护多个活跃求职批次（如 2027 春招、日常实习、2026 秋招），并可增删改排看板分组与组内状态。</p>
           </details>
@@ -1352,11 +1473,11 @@
           <p>无需注册，下载即可开始整理你的校招、实习或社招进度。</p>
           <div class="hero-actions" style="justify-content:center;margin-bottom:0;">
             <a class="btn btn-primary" href="https://github.com/AlkaidSTART/offerbird/releases" target="_blank" rel="noopener noreferrer">
-              <i data-lucide="download" aria-hidden="true"></i>
+              <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
               <span>下载最新版本</span>
             </a>
             <a class="btn btn-secondary" href="https://github.com/AlkaidSTART/offerbird/issues" target="_blank" rel="noopener noreferrer">
-              <i data-lucide="message-square" aria-hidden="true"></i>
+              <svg class="icon" aria-hidden="true"><use href="#i-message-square"></use></svg>
               <span>反馈与建议</span>
             </a>
           </div>
@@ -1377,14 +1498,11 @@
     </div>
   </footer>
 
-  <!-- 图标库与动画库 CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
   <script>
     (function () {
       var previews = {
         overview: {
+          webp: './screenshots/overview.webp',
           src: './screenshots/overview.png',
           alt: 'OfferBird 概览与实时面试倒计时界面',
           title: '概览与实时面试倒计时',
@@ -1396,6 +1514,7 @@
           ]
         },
         applications: {
+          webp: './screenshots/applications.webp',
           src: './screenshots/applications.png',
           alt: 'OfferBird 我的投递六阶段看板界面',
           title: '六阶段投递看板',
@@ -1407,6 +1526,7 @@
           ]
         },
         discovery: {
+          webp: './screenshots/discovery.webp',
           src: './screenshots/discovery.png',
           alt: 'OfferBird 每日公开岗位发现界面',
           title: '每日公开岗位发现',
@@ -1418,6 +1538,7 @@
           ]
         },
         timeline: {
+          webp: './screenshots/timeline.webp',
           src: './screenshots/timeline.png',
           alt: 'OfferBird 投递时间线与系统日历界面',
           title: '完整时间线与日历',
@@ -1429,6 +1550,7 @@
           ]
         },
         stats: {
+          webp: './screenshots/stats.webp',
           src: './screenshots/stats.png',
           alt: 'OfferBird 求职转化漏斗统计界面',
           title: '求职转化漏斗统计',
@@ -1440,6 +1562,7 @@
           ]
         },
         management: {
+          webp: './screenshots/management.webp',
           src: './screenshots/management.png',
           alt: 'OfferBird 配置与数据管理界面',
           title: '配置与数据管理',
@@ -1453,255 +1576,195 @@
       };
 
       var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var gsapReady = false;
+      var supportsIO = 'IntersectionObserver' in window;
+      var idle = window.requestIdleCallback || function (cb) { return setTimeout(cb, 120); };
 
-      function renderIcons() {
-        if (window.lucide && typeof window.lucide.createIcons === 'function') {
-          window.lucide.createIcons();
-        }
+      function checkSvg() {
+        return '<svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>';
       }
 
       function moveTabIndicator(tabsEl, indicator, btn, animate) {
         if (!tabsEl || !indicator || !btn) return;
         tabsEl.classList.add('has-indicator');
-        var props = {
-          x: btn.offsetLeft,
-          y: btn.offsetTop,
-          width: btn.offsetWidth,
-          height: btn.offsetHeight,
-          opacity: 1
-        };
-        if (animate && gsapReady && !reducedMotion) {
-          window.gsap.to(indicator, Object.assign({ duration: 0.34, ease: 'power3.out' }, props));
-        } else {
-          indicator.style.transform = 'translate3d(' + props.x + 'px, ' + props.y + 'px, 0)';
-          indicator.style.width = props.width + 'px';
-          indicator.style.height = props.height + 'px';
-          indicator.style.opacity = '1';
-        }
+        indicator.classList.toggle('is-animated', !!(animate && !reducedMotion));
+        indicator.style.transform = 'translate3d(' + btn.offsetLeft + 'px, ' + btn.offsetTop + 'px, 0)';
+        indicator.style.width = btn.offsetWidth + 'px';
+        indicator.style.height = btn.offsetHeight + 'px';
+        indicator.style.opacity = '1';
       }
 
-      function initAnimations() {
-        if (gsapReady || reducedMotion) return;
-        if (!window.gsap || !window.ScrollTrigger) return;
-        gsapReady = true;
-
-        var gsap = window.gsap;
-        gsap.registerPlugin(window.ScrollTrigger);
-
-        // Top reading scroll progress bar
+      function setupScrollEffects() {
+        var nav = document.querySelector('.nav');
         var progressBar = document.getElementById('scroll-progress');
-        if (progressBar) {
-          gsap.to(progressBar, {
-            scaleX: 1,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: document.body,
-              start: 'top top',
-              end: 'bottom bottom',
-              scrub: 0.2
+        var hero = document.querySelector('.hero');
+        var phoneFrame = document.querySelector('.phone-frame');
+        var phoneSide = document.querySelector('.phone-side');
+        var ticking = false;
+
+        function update() {
+          ticking = false;
+          var y = window.scrollY || 0;
+          if (nav) nav.classList.toggle('is-scrolled', y > 12);
+
+          if (progressBar && !reducedMotion) {
+            var max = document.documentElement.scrollHeight - window.innerHeight;
+            var ratio = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+            progressBar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+          }
+
+          if (!reducedMotion && hero) {
+            var h = hero.offsetHeight || 600;
+            if (y <= h + 80) {
+              var p = Math.min(1, Math.max(0, y / h));
+              if (phoneFrame) phoneFrame.style.setProperty('--parallax-y', (-p * 22).toFixed(1) + 'px');
+              if (phoneSide) {
+                phoneSide.style.setProperty('--side-parallax-y', (p * 26).toFixed(1) + 'px');
+                phoneSide.style.setProperty('--side-rot', (p * 2.5).toFixed(2) + 'deg');
+              }
             }
-          });
+          }
         }
 
-        // Hero entrance timeline (explicit fromTo + clearProps prevents stuck opacity)
-        var heroTl = gsap.timeline({ defaults: { ease: 'power3.out', clearProps: 'opacity,transform' } });
-        heroTl
-          .fromTo('.hero h1', { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.72 })
-          .fromTo('.hero-lead', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.65 }, '-=0.48')
-          .fromTo('.hero .hero-actions .btn', { y: 16, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, stagger: 0.08 }, '-=0.42')
-          .fromTo('.hero-meta', { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45 }, '-=0.3')
-          .fromTo('.phone-frame', { y: 40, scale: 0.96, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.85 }, '-=0.72')
-          .fromTo('.phone-side', { x: -24, opacity: 0, rotation: 0 }, { x: 0, opacity: 0.92, rotation: 4, duration: 0.8 }, '-=0.62');
-
-        // Gentle idle float on main hero phone
-        gsap.to('.phone-frame', {
-          y: -7,
-          duration: 3.4,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-          delay: 1.0
-        });
-
-        // Hero scroll parallax depth
-        gsap.to('.hero-visual .phone-frame', {
-          yPercent: -6,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.hero',
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 0.6
+        function onScroll() {
+          if (!ticking) {
+            ticking = true;
+            window.requestAnimationFrame(update);
           }
-        });
-        gsap.to('.hero-visual .phone-side', {
-          yPercent: 8,
-          rotation: 6.5,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '.hero',
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 0.6
-          }
-        });
+        }
 
-        // Subtle 3D tilt on desktop hover
+        update();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll, { passive: true });
+      }
+
+      function setupTilt() {
+        if (reducedMotion || !window.matchMedia('(hover: hover)').matches) return;
         var heroVisual = document.querySelector('.hero-visual');
         var heroPhone = document.querySelector('.phone-frame');
-        if (heroVisual && heroPhone && window.matchMedia('(hover: hover)').matches) {
-          var rotateXTo = gsap.quickTo(heroPhone, 'rotationX', { duration: 0.55, ease: 'power3.out' });
-          var rotateYTo = gsap.quickTo(heroPhone, 'rotationY', { duration: 0.55, ease: 'power3.out' });
-          heroVisual.addEventListener('pointermove', function (e) {
-            var rect = heroVisual.getBoundingClientRect();
-            var nx = (e.clientX - rect.left) / rect.width - 0.5;
-            var ny = (e.clientY - rect.top) / rect.height - 0.5;
-            rotateYTo(nx * 9);
-            rotateXTo(-ny * 7);
-          });
-          heroVisual.addEventListener('pointerleave', function () {
-            rotateXTo(0);
-            rotateYTo(0);
-          });
+        if (!heroVisual || !heroPhone) return;
+        var raf = 0;
+        var nextX = 0;
+        var nextY = 0;
+        function apply() {
+          raf = 0;
+          heroPhone.style.setProperty('--tilt-x', nextX.toFixed(2) + 'deg');
+          heroPhone.style.setProperty('--tilt-y', nextY.toFixed(2) + 'deg');
         }
-
-        // Pillars stagger
-        gsap.from('.pillar', {
-          y: 20,
-          opacity: 0,
-          duration: 0.55,
-          stagger: 0.08,
-          ease: 'power2.out',
-          clearProps: 'transform',
-          scrollTrigger: { trigger: '.pillars', start: 'top 86%', once: true }
-        });
-
-        // Section headings
-        gsap.utils.toArray('.section-head').forEach(function (head) {
-          gsap.from(head.children, {
-            y: 20,
-            opacity: 0,
-            duration: 0.58,
-            stagger: 0.07,
-            ease: 'power2.out',
-            clearProps: 'transform',
-            scrollTrigger: { trigger: head, start: 'top 86%', once: true }
-          });
-        });
-
-        // Feature cards stagger
-        gsap.from('.feature-card', {
-          y: 26,
-          opacity: 0,
-          duration: 0.6,
-          stagger: 0.07,
-          ease: 'power3.out',
-          clearProps: 'transform',
-          scrollTrigger: { trigger: '.features-grid', start: 'top 84%', once: true }
-        });
-
-        // Showcase stage entrance
-        gsap.from('.showcase-phone', {
-          y: 30,
-          scale: 0.96,
-          opacity: 0,
-          duration: 0.72,
-          ease: 'power3.out',
-          clearProps: 'transform',
-          scrollTrigger: { trigger: '.showcase-stage', start: 'top 82%', once: true }
-        });
-        gsap.from('.showcase-info > *', {
-          y: 18,
-          opacity: 0,
-          duration: 0.55,
-          stagger: 0.08,
-          ease: 'power2.out',
-          clearProps: 'transform',
-          scrollTrigger: { trigger: '.showcase-info', start: 'top 84%', once: true }
-        });
-
-        // Platform pills wave
-        gsap.from('.platform-pill', {
-          y: 14,
-          scale: 0.95,
-          opacity: 0,
-          duration: 0.42,
-          stagger: 0.035,
-          ease: 'power2.out',
-          clearProps: 'transform',
-          scrollTrigger: { trigger: '.platforms-wrap', start: 'top 86%', once: true }
-        });
-
-        // Download cards stagger
-        gsap.from('.dl-card', {
-          y: 24,
-          opacity: 0,
-          duration: 0.6,
-          stagger: 0.09,
-          ease: 'power3.out',
-          clearProps: 'transform',
-          scrollTrigger: { trigger: '.download-grid', start: 'top 84%', once: true }
-        });
-
-        // FAQ stagger
-        gsap.from('.faq-item', {
-          y: 16,
-          opacity: 0,
-          duration: 0.46,
-          stagger: 0.06,
-          ease: 'power2.out',
-          clearProps: 'transform',
-          scrollTrigger: { trigger: '.faq-list', start: 'top 86%', once: true }
-        });
-
-        // Final CTA box
-        gsap.from('.cta-box', {
-          y: 26,
-          scale: 0.97,
-          opacity: 0,
-          duration: 0.7,
-          ease: 'power3.out',
-          clearProps: 'transform',
-          scrollTrigger: { trigger: '.cta-box', start: 'top 86%', once: true }
+        heroVisual.addEventListener('pointermove', function (e) {
+          var rect = heroVisual.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          var nx = (e.clientX - rect.left) / rect.width - 0.5;
+          var ny = (e.clientY - rect.top) / rect.height - 0.5;
+          nextY = nx * 9;
+          nextX = -ny * 7;
+          if (!raf) raf = window.requestAnimationFrame(apply);
+        }, { passive: true });
+        heroVisual.addEventListener('pointerleave', function () {
+          nextX = 0;
+          nextY = 0;
+          if (!raf) raf = window.requestAnimationFrame(apply);
         });
       }
 
-      document.addEventListener('DOMContentLoaded', function () {
-        renderIcons();
+      function setupReveals() {
+        if (reducedMotion || !supportsIO) return;
+        var targets = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+        if (!targets.length) return;
+        var vh = window.innerHeight || 800;
+        var pending = [];
 
-        // Preload preview screenshots so tab switching feels instantaneous
-        Object.keys(previews).forEach(function (k) {
-          var pre = new Image();
-          pre.src = previews[k].src;
+        targets.forEach(function (el) {
+          var rect = el.getBoundingClientRect();
+          if (rect.top >= vh * 0.92) {
+            el.classList.add('will-reveal');
+            var siblings = el.parentElement ? Array.prototype.slice.call(el.parentElement.querySelectorAll(':scope > .reveal')) : [];
+            var idx = siblings.indexOf(el);
+            if (idx > 0) el.style.setProperty('--reveal-delay', Math.min(idx * 55, 280) + 'ms');
+            pending.push(el);
+          }
         });
 
-        // Sticky nav subtle shadow on scroll
-        var nav = document.querySelector('.nav');
-        if (nav) {
-          var onScroll = function () {
-            nav.classList.toggle('is-scrolled', window.scrollY > 12);
-          };
-          onScroll();
-          window.addEventListener('scroll', onScroll, { passive: true });
-        }
+        if (!pending.length) return;
+        document.documentElement.classList.add('has-motion');
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-revealed');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.01 });
 
-        // Tab switcher + sliding indicator + GSAP content morph
+        pending.forEach(function (el) { io.observe(el); });
+      }
+
+      function setupLazyPreviewPreload() {
+        var section = document.getElementById('preview');
+        if (!section) return;
+        var preloaded = false;
+        function canPreload() {
+          var conn = navigator.connection;
+          if (!conn) return true;
+          if (conn.saveData) return false;
+          return !/2g/.test(conn.effectiveType || '');
+        }
+        function preloadAll() {
+          if (preloaded || !canPreload()) return;
+          preloaded = true;
+          idle(function () {
+            Object.keys(previews).forEach(function (k) {
+              if (k === 'overview') return;
+              var im = new Image();
+              im.decoding = 'async';
+              im.src = previews[k].webp;
+            });
+          });
+        }
+        if (supportsIO) {
+          var io = new IntersectionObserver(function (entries) {
+            if (entries.some(function (e) { return e.isIntersecting; })) {
+              preloadAll();
+              io.disconnect();
+            }
+          }, { rootMargin: '420px 0px' });
+          io.observe(section);
+        }
+      }
+
+      function setupTabs() {
         var tabsEl = document.querySelector('.tabs');
         var indicator = document.getElementById('tab-indicator');
         var buttons = document.querySelectorAll('.tab-btn');
+        var source = document.getElementById('preview-source');
         var img = document.getElementById('preview-img');
+        var info = document.getElementById('preview-info');
         var title = document.getElementById('preview-title');
         var desc = document.getElementById('preview-desc');
         var points = document.getElementById('preview-points');
         var activeBtn = document.querySelector('.tab-btn[aria-selected="true"]') || buttons[0];
+        var switchSeq = 0;
 
         if (activeBtn) {
           moveTabIndicator(tabsEl, indicator, activeBtn, false);
+          var resizeRaf = 0;
           window.addEventListener('resize', function () {
-            var current = document.querySelector('.tab-btn[aria-selected="true"]') || buttons[0];
-            moveTabIndicator(tabsEl, indicator, current, false);
-          });
+            if (resizeRaf) return;
+            resizeRaf = window.requestAnimationFrame(function () {
+              resizeRaf = 0;
+              var current = document.querySelector('.tab-btn[aria-selected="true"]') || buttons[0];
+              moveTabIndicator(tabsEl, indicator, current, false);
+            });
+          }, { passive: true });
+        }
+
+        function applyContent(data) {
+          title.textContent = data.title;
+          desc.textContent = data.desc;
+          points.innerHTML = data.points
+            .map(function (text) {
+              return '<li>' + checkSvg() + '<span>' + text + '</span></li>';
+            })
+            .join('');
         }
 
         buttons.forEach(function (btn) {
@@ -1710,90 +1773,84 @@
             var data = previews[key];
             if (!data || btn.getAttribute('aria-selected') === 'true') return;
 
+            var mySeq = ++switchSeq;
             buttons.forEach(function (b) {
               b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
             });
             moveTabIndicator(tabsEl, indicator, btn, true);
 
-            if (gsapReady && !reducedMotion) {
-              var fadeInNew = function () {
-                window.gsap.to(img, {
-                  opacity: 1,
-                  scale: 1,
-                  duration: 0.34,
-                  ease: 'power3.out'
-                });
-              };
-              window.gsap.to(img, {
-                opacity: 0,
-                scale: 0.96,
-                duration: 0.16,
-                ease: 'power2.in',
-                onComplete: function () {
-                  img.alt = data.alt;
-                  img.src = data.src;
-                  if (img.complete && img.naturalWidth > 0) {
-                    fadeInNew();
-                  } else {
-                    img.onload = function () { img.onload = null; fadeInNew(); };
-                    img.onerror = function () { img.onerror = null; fadeInNew(); };
-                  }
-                }
-              });
-
-              title.textContent = data.title;
-              desc.textContent = data.desc;
-              points.innerHTML = data.points
-                .map(function (text) {
-                  return '<li><i data-lucide="check" aria-hidden="true"></i><span>' + text + '</span></li>';
-                })
-                .join('');
-              renderIcons();
-
-              window.gsap.fromTo(
-                [title, desc].concat(Array.prototype.slice.call(points.children)),
-                { y: 10, opacity: 0 },
-                { y: 0, opacity: 1, duration: 0.34, stagger: 0.045, ease: 'power2.out', clearProps: 'transform' }
-              );
-            } else {
+            if (reducedMotion) {
+              if (source) source.srcset = data.webp;
               img.src = data.src;
               img.alt = data.alt;
-              title.textContent = data.title;
-              desc.textContent = data.desc;
-              points.innerHTML = data.points
-                .map(function (text) {
-                  return '<li><i data-lucide="check" aria-hidden="true"></i><span>' + text + '</span></li>';
-                })
-                .join('');
-              renderIcons();
+              applyContent(data);
+              return;
             }
+
+            img.classList.add('is-switching');
+            if (info) info.classList.add('is-switching');
+
+            setTimeout(function () {
+              if (mySeq !== switchSeq) return;
+              img.loading = 'eager';
+              if (source) source.srcset = data.webp;
+              img.alt = data.alt;
+              img.src = data.src;
+              applyContent(data);
+              var reveal = function () {
+                if (mySeq !== switchSeq) return;
+                img.classList.remove('is-switching');
+                if (info) info.classList.remove('is-switching');
+              };
+              if (typeof img.decode === 'function') {
+                img.decode().then(reveal, reveal);
+              } else if (img.complete) {
+                reveal();
+              } else {
+                img.onload = function () { img.onload = null; reveal(); };
+                img.onerror = function () { img.onerror = null; reveal(); };
+              }
+            }, 130);
           });
         });
+      }
 
-        // Try initializing GSAP immediately if already loaded
-        initAnimations();
+      function fetchLatestVersion() {
+        var el = document.getElementById('latest-version');
+        if (!el) return;
+        var cacheKey = 'offerbird.latest_tag';
+        var now = Date.now();
+        try {
+          var cached = JSON.parse(sessionStorage.getItem(cacheKey) || 'null');
+          if (cached && cached.tag && now - cached.ts < 600000) {
+            el.textContent = '最新 ' + cached.tag;
+            el.style.display = 'inline-flex';
+            return;
+          }
+        } catch (_) {}
 
-        // Fetch latest release tag softly (optional enhancement)
         fetch('https://api.github.com/repos/AlkaidSTART/offerbird/releases/latest', {
           headers: { 'Accept': 'application/vnd.github+json' }
         })
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (data) {
             if (!data || !data.tag_name) return;
-            var el = document.getElementById('latest-version');
-            if (!el) return;
             el.textContent = '最新 ' + data.tag_name;
             el.style.display = 'inline-flex';
-            if (gsapReady && !reducedMotion) {
-              window.gsap.from(el, { opacity: 0, y: 6, duration: 0.35, ease: 'power2.out' });
-            }
+            try {
+              sessionStorage.setItem(cacheKey, JSON.stringify({ tag: data.tag_name, ts: now }));
+            } catch (_) {}
           })
           .catch(function () {});
-      });
+      }
+
+      setupScrollEffects();
+      setupTilt();
+      setupReveals();
+      setupTabs();
+      setupLazyPreviewPreload();
 
       window.addEventListener('load', function () {
-        renderIcons();
-        initAnimations();
         var current = document.querySelector('.tab-btn[aria-selected="true"]');
         if (current) {
           moveTabIndicator(
@@ -1803,7 +1860,8 @@
             false
           );
         }
-      });
+        idle(fetchLatestVersion);
+      }, { once: true });
     })();
   </script>
 </body>
