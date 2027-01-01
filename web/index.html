@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 <head>
   <!--
     If you are serving your web app in a path other than the root, change the
@@ -18,19 +18,68 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="OfferBird 求职进度与岗位管理">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <!--
-    Uncomment the tag below to lay the app out underneath the parts of the
-    screen that the device obstructs, such as a display cutout, the rounded
-    corners of the screen, or a home indicator.
+  <title>OfferBird - 开源求职进度与岗位管理｜校招实习投递追踪</title>
+  <meta name="description" content="OfferBird 是一款免费开源、本地优先的求职进度与岗位管理工具，支持校招、实习与社招投递追踪。提供六阶段看板、实时面试倒计时、每日同步公开岗位目录、求职转化漏斗统计与 JSON/CSV 备份，无需注册、无广告、无埋点，保护个人求职隐私。">
+  <meta name="keywords" content="OfferBird,求职进度管理,投递追踪,校招记录,实习投递,社招管理,面试倒计时,求职看板,岗位管理,开源求职工具,秋招,春招,求职漏斗">
+  <meta name="author" content="OfferBird">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="theme-color" content="#fafafa">
+  <meta name="msapplication-TileColor" content="#4a6fa5">
 
-    Without it, the browser keeps the app clear of them, and `SafeArea` and
-    `MediaQuery.paddingOf` report no padding. With it, the app covers the whole
-    screen, and it is up to the app to keep its own content out of the way,
-    which is what `SafeArea` is for.
-  -->
-  <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"> -->
+  <!-- 百度及国内浏览器适配 -->
+  <meta name="renderer" content="webkit">
+  <meta name="force-rendering" content="webkit">
+  <meta http-equiv="Cache-Control" content="no-transform">
+  <meta http-equiv="Cache-Control" content="no-siteapp">
+  <meta name="applicable-device" content="pc,mobile">
+  <meta name="format-detection" content="telephone=no, email=no">
+
+  <!-- 站点所有权验证与规范链接（上线正式域名后取消注释并填入对应值） -->
+  <!-- <link rel="canonical" href="https://your-domain.example/"> -->
+  <!-- <meta name="google-site-verification" content="YOUR_GOOGLE_VERIFICATION_CODE"> -->
+  <!-- <meta name="baidu-site-verification" content="YOUR_BAIDU_VERIFICATION_CODE"> -->
+  <!-- <meta name="msvalidate.01" content="YOUR_BING_VERIFICATION_CODE"> -->
+
+  <!-- Open Graph / 社交分享 -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:site_name" content="OfferBird">
+  <meta property="og:title" content="OfferBird - 开源求职进度与岗位管理｜校招实习投递追踪">
+  <meta property="og:description" content="免费开源、本地优先的求职进度与岗位管理工具，支持校招/实习/社招投递追踪、实时面试倒计时、每日同步公开岗位目录与转化漏斗统计。">
+  <!-- 上线正式域名后取消注释并替换为绝对地址 -->
+  <!-- <meta property="og:url" content="https://your-domain.example/"> -->
+  <!-- <meta property="og:image" content="https://your-domain.example/icons/Icon-512.png"> -->
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="OfferBird - 开源求职进度与岗位管理｜校招实习投递追踪">
+  <meta name="twitter:description" content="免费开源、本地优先的求职进度与岗位管理工具，支持校招/实习/社招投递追踪、实时面试倒计时、每日同步公开岗位目录与转化漏斗统计。">
+  <!-- <meta name="twitter:image" content="https://your-domain.example/icons/Icon-512.png"> -->
+
+  <!-- 结构化数据（Google Rich Results / 通用搜索引擎） -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "OfferBird",
+    "alternateName": "OfferBird 求职进度与岗位管理",
+    "description": "OfferBird 是一款免费开源、本地优先的求职进度与岗位管理工具，支持校招、实习与社招投递追踪、实时面试倒计时、每日同步公开岗位目录、求职转化漏斗统计与 JSON/CSV 备份。",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Android, iOS, Web, macOS",
+    "inLanguage": "zh-CN",
+    "isAccessibleForFree": true,
+    "license": "https://opensource.org/licenses/MIT",
+    "codeRepository": "https://github.com/AlkaidSTART/offerbird",
+    "downloadUrl": "https://github.com/AlkaidSTART/offerbird/releases",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "CNY"
+    }
+  }
+  </script>
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -40,19 +89,134 @@
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
-
-  <title>OfferBird</title>
   <link rel="manifest" href="manifest.json">
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: #fafafa;
+      font-family: "PingFang SC", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    #app-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background-color: #fafafa;
+      color: #1d1d1f;
+      transition: opacity 0.24s ease-out;
+    }
+    #app-splash.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #app-splash .splash-inner {
+      max-width: 520px;
+      text-align: center;
+    }
+    #app-splash .splash-logo {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      margin-bottom: 16px;
+    }
+    #app-splash h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    #app-splash .splash-subtitle {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 500;
+      color: #4a6fa5;
+    }
+    #app-splash .splash-desc {
+      margin: 0 0 18px;
+      font-size: 14px;
+      line-height: 1.65;
+      color: #6e6e73;
+    }
+    #app-splash .splash-links a {
+      color: #4a6fa5;
+      text-decoration: none;
+      font-size: 13px;
+      margin: 0 8px;
+    }
+    #app-splash .splash-links a:hover {
+      text-decoration: underline;
+    }
+    #app-splash .splash-loading {
+      margin-top: 20px;
+      font-size: 12px;
+      color: #86868b;
+    }
+    noscript .seo-noscript {
+      max-width: 680px;
+      margin: 48px auto;
+      padding: 0 24px;
+      color: #1d1d1f;
+      line-height: 1.75;
+    }
+    noscript .seo-noscript a {
+      color: #4a6fa5;
+    }
+  </style>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
+  <div id="app-splash" role="status" aria-label="OfferBird 正在加载">
+    <div class="splash-inner">
+      <img class="splash-logo" src="icons/Icon-192.png" alt="OfferBird 图标" width="64" height="64">
+      <h1>OfferBird</h1>
+      <p class="splash-subtitle">开源求职进度与岗位管理</p>
+      <p class="splash-desc">
+        面向个人求职者的本地优先投递追踪工具，覆盖校招、实习与社招场景。内置六阶段投递看板、实时面试倒计时、每日自动同步公开岗位目录、求职转化漏斗统计及 JSON/CSV 备份恢复，无需注册、无广告、无埋点。
+      </p>
+      <div class="splash-links">
+        <a href="https://github.com/AlkaidSTART/offerbird" rel="noopener noreferrer">GitHub 开源仓库</a>
+        <a href="https://github.com/AlkaidSTART/offerbird/releases" rel="noopener noreferrer">下载安装包</a>
+      </div>
+      <p class="splash-loading">正在加载应用...</p>
+    </div>
+  </div>
 
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+  <noscript>
+    <main class="seo-noscript">
+      <h1>OfferBird - 开源求职进度与岗位管理</h1>
+      <p>
+        OfferBird 是一款面向个人求职者的免费开源求职进度与岗位管理应用，采用本地优先架构，无需注册、无广告、无第三方埋点，所有个人数据仅保存在设备本地。
+      </p>
+      <h2>核心功能</h2>
+      <ul>
+        <li>多批次求职管理与六阶段投递看板（待投递、已投递、笔试、面试中、Offer、已结束）</li>
+        <li>完整投递时间线、实时面试倒计时与系统日历一键写入</li>
+        <li>每日自动同步公开岗位目录，聚合大厂官网与主流招聘平台</li>
+        <li>求职转化漏斗统计，支持 JSON 完整备份与 CSV 表格安全迁移</li>
+      </ul>
+      <p>
+        请启用 JavaScript 以使用完整网页版功能，或前往
+        <a href="https://github.com/AlkaidSTART/offerbird/releases" rel="noopener noreferrer">OfferBird GitHub Releases</a>
+        下载 Android / iOS 客户端。
+      </p>
+    </main>
+  </noscript>
+
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var splash = document.getElementById('app-splash');
+      if (!splash) return;
+      splash.classList.add('is-hidden');
+      setTimeout(function () {
+        if (splash.parentNode) splash.parentNode.removeChild(splash);
+      }, 280);
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

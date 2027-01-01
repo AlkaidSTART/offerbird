@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -245,7 +246,9 @@ class _MyAppState extends ConsumerState<MyApp> {
     );
     return MaterialApp.router(
       routerConfig: router,
-      title: 'OfferBird',
+      title: kIsWeb
+          ? 'OfferBird - 开源求职进度与岗位管理｜校招实习投递追踪'
+          : 'OfferBird',
       debugShowCheckedModeBanner: false,
       theme: themeData,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,

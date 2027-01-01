@@ -1,11 +1,13 @@
 {
-    "name": "OfferBird",
+    "name": "OfferBird - 开源求职进度与岗位管理",
     "short_name": "OfferBird",
+    "lang": "zh-CN",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "OfferBird 求职进度与岗位管理",
+    "background_color": "#fafafa",
+    "theme_color": "#4a6fa5",
+    "description": "免费开源、本地优先的求职进度与岗位管理工具，支持校招、实习与社招投递追踪、实时面试倒计时、每日同步公开岗位目录与转化漏斗统计。",
+    "categories": ["productivity", "business", "utilities"],
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

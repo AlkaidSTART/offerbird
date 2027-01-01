@@ -47,18 +47,22 @@ class _BasicInfoEditState extends ConsumerState<BasicInfoEditPage> {
     final info = widget.a.info;
     final p = paletteOf(context);
     final channelText = info['channel'] ?? '';
+    final channelBrand = resolveBrandName(channelText);
+    final companyBrand = resolveBrandName(widget.a.company);
+    final autoBrand = channelBrand ?? companyBrand;
     final effectiveSource = selectedIcon == defaultLogoIconKey
         ? ''
-        : (selectedIcon.isNotEmpty ? selectedIcon : channelText);
-    final channelBrand = resolveBrandName(channelText);
+        : (selectedIcon.isNotEmpty ? selectedIcon : (autoBrand ?? ''));
     final iconLabel = selectedIcon == defaultLogoIconKey
         ? '默认图标'
         : selectedIcon.isNotEmpty
         ? selectedIcon
-        : (channelBrand != null ? '跟随渠道（$channelBrand）' : '默认图标');
+        : (channelBrand != null
+              ? '跟随渠道（$channelBrand）'
+              : (companyBrand != null ? '自动匹配（$companyBrand）' : '默认图标'));
     final activeIconKey = selectedIcon.isNotEmpty
         ? selectedIcon
-        : (channelBrand ?? defaultLogoIconKey);
+        : (autoBrand ?? defaultLogoIconKey);
     return FormBuilder(
       key: form,
       child: PageBody('编辑基本信息', [

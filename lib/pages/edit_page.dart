@@ -433,23 +433,27 @@ class _EditState extends ConsumerState<EditPage>
                   ValueListenableBuilder<String>(
                     valueListenable: liveChannel,
                     builder: (context, channelText, _) {
+                      final channelBrand = resolveBrandName(channelText);
+                      final companyBrand = resolveBrandName(companyText);
+                      final autoBrand = channelBrand ?? companyBrand;
                       final effectiveSource =
                           selectedIcon == defaultLogoIconKey
                           ? ''
                           : (selectedIcon.isNotEmpty
                                 ? selectedIcon
-                                : channelText);
-                      final channelBrand = resolveBrandName(channelText);
+                                : (autoBrand ?? ''));
                       final iconLabel = selectedIcon == defaultLogoIconKey
                           ? '默认图标'
                           : selectedIcon.isNotEmpty
                           ? selectedIcon
                           : (channelBrand != null
                                 ? '跟随渠道（$channelBrand）'
-                                : '默认图标');
+                                : (companyBrand != null
+                                      ? '自动匹配（$companyBrand）'
+                                      : '默认图标'));
                       final activeIconKey = selectedIcon.isNotEmpty
                           ? selectedIcon
-                          : (channelBrand ?? defaultLogoIconKey);
+                          : (autoBrand ?? defaultLogoIconKey);
                       return Column(
                         children: [
                           ListTile(

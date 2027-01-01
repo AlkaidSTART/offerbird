@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+
+# 百度爬虫
+User-agent: Baiduspider
+Allow: /
+
+# Google 爬虫
+User-agent: Googlebot
+Allow: /
+
+# 上线正式域名后，取消下行注释并替换为实际地址（同时补充 web/sitemap.xml）
+# Sitemap: https://your-domain.example/sitemap.xml

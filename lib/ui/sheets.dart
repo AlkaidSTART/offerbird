@@ -475,30 +475,36 @@ Future<String?> pickBrandIcon(
         constraints: BoxConstraints(
           maxHeight: MediaQuery.sizeOf(ctx).height * 0.72,
         ),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                '选择岗位图标',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.3,
-                  color: p.textPrimary,
+        child: CustomScrollView(
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      '选择岗位图标',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.3,
+                        color: p.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '默认按公司或渠道自动匹配，也可切换为内置图标',
+                      style: TextStyle(fontSize: 13, color: p.textSecondary),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 4),
-              Text(
-                '默认使用公司图标，也可切换为内置平台或大厂图标',
-                style: TextStyle(fontSize: 13, color: p.textSecondary),
-              ),
-              const SizedBox(height: 16),
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+              sliver: SliverGrid.builder(
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 4,
                   mainAxisSpacing: 12,
@@ -510,58 +516,62 @@ Future<String?> pickBrandIcon(
                   final (key, label) = items[index];
                   final selected = key == activeKey;
                   final isDefault = key == defaultLogoIconKey;
-                  return PressScale(
-                    scale: 0.94,
-                    haptic: true,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(14),
-                      onTap: () => Navigator.pop(ctx, key),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 160),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: selected ? p.accentSoft : p.cardTop,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: selected ? p.accent : p.border,
-                            width: selected ? 1.6 : 0.9,
+                  return RepaintBoundary(
+                    child: PressScale(
+                      scale: 0.94,
+                      haptic: true,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(14),
+                        onTap: () => Navigator.pop(ctx, key),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 160),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 8,
                           ),
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Logo(
-                              companyName.isEmpty ? '默认公司' : companyName,
-                              source: isDefault ? '' : key,
-                              colorOverride: isDefault ? previewColor : null,
-                              size: 40,
+                          decoration: BoxDecoration(
+                            color: selected ? p.accentSoft : p.cardTop,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: selected ? p.accent : p.border,
+                              width: selected ? 1.6 : 0.9,
                             ),
-                            const SizedBox(height: 6),
-                            Text(
-                              label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: selected
-                                    ? FontWeight.w700
-                                    : FontWeight.w500,
-                                color: selected ? p.accentInk : p.textSecondary,
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Logo(
+                                companyName.isEmpty ? '默认公司' : companyName,
+                                source: isDefault ? '' : key,
+                                colorOverride: isDefault ? previewColor : null,
+                                size: 40,
                               ),
-                            ),
-                          ],
+                              const SizedBox(height: 6),
+                              Text(
+                                label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: selected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: selected
+                                      ? p.accentInk
+                                      : p.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   );
                 },
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
